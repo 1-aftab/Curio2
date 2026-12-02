@@ -20,6 +20,8 @@ GitHub Pages: Settings → Pages → Deploy from a branch → `main` → `/docs`
 
 - **Challenges to dismiss** — arithmetic, sequence memory, or exact phrase typing, each with
   Easy / Medium / Hard difficulty. Enable several types and one is picked at random per ring.
+  Phrases, sums, and memory pads are generated from a large space, and recent ones are skipped,
+  so a week of mornings is not the same six lines.
 - **Reliable scheduling** — exact `setAlarmClock` triggers that survive Doze, reboot, app
   updates, and time/timezone changes; missed alarms are reported instead of silently dropped.
 - **Custom sounds** — import any audio file (copied into app-private storage), preview it,
