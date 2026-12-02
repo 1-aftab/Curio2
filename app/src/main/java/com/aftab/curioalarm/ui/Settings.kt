@@ -187,7 +187,7 @@ private enum class AboutTab(val label: String, val body: String) {
     ),
     RULES(
         "the rules",
-        "power button brings the screen back. home doesn't dismiss it. swipe the notification and it comes back anyway. the only real exit is the challenge.\n\nsnooze is limited on purpose, and kiosk mode doesn't snooze at all. timers get a tap. alarms don't. quick alarms from home follow the same rules as the ones you schedule. if you wanted easy, this was the wrong download. if something feels broken, say version 1.3. that's the receipt."
+        "power button brings the screen back. home doesn't dismiss it. swipe the notification and it comes back anyway. the only real exit is the challenge.\n\nsnooze is limited on purpose, and kiosk mode doesn't snooze at all. timers get a tap. alarms don't. quick alarms from home follow the same rules as the ones you schedule. if you wanted easy, this was the wrong download. if something feels broken, say version 1.4. that's the receipt."
     ),
     BUILDER(
         "the builder",
@@ -244,7 +244,7 @@ private fun AboutCard() {
                 lineHeight = 20.sp,
                 modifier = Modifier.padding(top = 4.dp)
             )
-            Text("version 1.3", color = Palette.Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+            Text("version 1.4", color = Palette.Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
 
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

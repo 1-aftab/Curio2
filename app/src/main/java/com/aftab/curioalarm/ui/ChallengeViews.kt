@@ -93,7 +93,7 @@ fun MathChallenge(puzzle: Puzzle.Math, onSolved: () -> Unit) {
         Text(
             puzzle.question,
             color = Palette.Text,
-            fontSize = 40.sp,
+            fontSize = if (puzzle.question.length > 16) 28.sp else 40.sp,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center
         )
@@ -143,10 +143,10 @@ fun PhraseChallenge(puzzle: Puzzle.Phrase, onSolved: () -> Unit) {
         Text(
             puzzle.text,
             color = Palette.Text,
-            fontSize = 24.sp,
+            fontSize = if (puzzle.text.length > 70) 20.sp else 24.sp,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
-            lineHeight = 34.sp
+            lineHeight = if (puzzle.text.length > 70) 28.sp else 34.sp
         )
         OutlinedTextField(
             value = input,
@@ -177,6 +177,7 @@ fun MemoryChallenge(puzzle: Puzzle.Memory, onSolved: () -> Unit, onWrong: () -> 
     val progress = remember(puzzle) { Animatable(1f) }
     val shake = rememberShake()
     val n = puzzle.sequence.size
+    val words = puzzle.alphabet.any { it.length > 1 }
 
     LaunchedEffect(puzzle) {
         progress.animateTo(0f, tween(puzzle.showMillis.toInt(), easing = LinearEasing))
@@ -189,17 +190,23 @@ fun MemoryChallenge(puzzle: Puzzle.Memory, onSolved: () -> Unit, onWrong: () -> 
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         if (showing) {
-            SectionLabel("Memorize the sequence")
+            SectionLabel(puzzle.caption)
             if (puzzle.attempt > 0) {
-                Text("Incorrect. Here is a new sequence.", color = Palette.Danger, fontSize = 13.sp)
+                Text("Incorrect. Here is a new one.", color = Palette.Danger, fontSize = 13.sp)
             }
+            Text(
+                if (puzzle.reverse) "Learn this, then enter it backwards." else "Learn this order.",
+                color = Palette.Muted,
+                fontSize = 13.sp,
+                textAlign = TextAlign.Center
+            )
             Text(
                 puzzle.sequence.joinToString("  "),
                 color = Palette.Text,
-                fontSize = 34.sp,
+                fontSize = if (words) 22.sp else 34.sp,
                 fontWeight = FontWeight.Light,
                 textAlign = TextAlign.Center,
-                lineHeight = 46.sp
+                lineHeight = if (words) 32.sp else 46.sp
             )
             Box(
                 Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Palette.SurfaceHigh)
@@ -210,19 +217,34 @@ fun MemoryChallenge(puzzle: Puzzle.Memory, onSolved: () -> Unit, onWrong: () -> 
             }
             GhostButton("I'm ready", onClick = { showing = false }, modifier = Modifier.fillMaxWidth())
         } else {
-            SectionLabel("Repeat the sequence")
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                for (i in 0 until n) {
-                    Text(
-                        entered.getOrNull(i) ?: "–",
-                        color = if (i < entered.size) Palette.Text else Palette.Outline2,
-                        fontSize = 26.sp,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.size(width = 30.dp, height = 36.dp)
-                    )
+            SectionLabel(if (puzzle.reverse) "Backwards" else "Repeat")
+            if (words) {
+                Text(
+                    entered.joinToString("   ").ifBlank { " " },
+                    color = Palette.Text,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Medium,
+                    textAlign = TextAlign.Center
+                )
+                Text("${entered.size} / $n", color = Palette.Muted, fontSize = 12.sp)
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    for (i in 0 until n) {
+                        Text(
+                            entered.getOrNull(i) ?: "–",
+                            color = if (i < entered.size) Palette.Text else Palette.Outline2,
+                            fontSize = 26.sp,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.size(width = 30.dp, height = 36.dp)
+                        )
+                    }
                 }
             }
-            val perRow = if (puzzle.alphabet.size > 8) 5 else 4
+            val perRow = when {
+                words -> 3
+                puzzle.alphabet.size > 8 -> 5
+                else -> 4
+            }
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 puzzle.alphabet.chunked(perRow).forEach { rowKeys ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -232,7 +254,8 @@ fun MemoryChallenge(puzzle: Puzzle.Memory, onSolved: () -> Unit, onWrong: () -> 
                                     val next = entered + key
                                     entered = next
                                     if (next.size == n) {
-                                        if (next == puzzle.sequence) {
+                                        val expected = if (puzzle.reverse) puzzle.sequence.reversed() else puzzle.sequence
+                                        if (next == expected) {
                                             onSolved()
                                         } else {
                                             shake.trigger()
@@ -266,6 +289,16 @@ private fun PadKey(label: String, modifier: Modifier, onClick: () -> Unit) {
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Text(label, color = Palette.Text, fontSize = 22.sp)
+        Text(
+            label,
+            color = Palette.Text,
+            fontSize = when {
+                label.length <= 1 -> 22.sp
+                label.length <= 3 -> 16.sp
+                else -> 14.sp
+            },
+            textAlign = TextAlign.Center,
+            maxLines = 1
+        )
     }
 }
