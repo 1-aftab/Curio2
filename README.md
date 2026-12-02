@@ -38,7 +38,7 @@ GitHub Pages: Settings → Pages → Deploy from a branch → `main` → `/docs`
   9-minute snooze.
 - **Wake streak** — consecutive mornings you actually solved the challenge.
 - **First-run consent and tour** — permissions are explained before they are requested. The tour and consent screens are interactive; the checkbox still gates setup.
-  Replay either from Settings. A short developer note sits under About.
+  Replay either from Settings. About covers the product, how it behaves, and privacy.
 - **Kiosk mode** — opens the challenge screen immediately and pins it where Android allows,
   for the truly heavy sleepers.
 - **Stopwatch** — lap timing with fastest/slowest highlights; keeps correct time while the
