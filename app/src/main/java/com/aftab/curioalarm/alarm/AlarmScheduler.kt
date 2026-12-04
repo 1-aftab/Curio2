@@ -93,7 +93,7 @@ class AlarmScheduler(private val context: Context) {
         cancelReminders(alarmId)
         val now = System.currentTimeMillis()
         for (lead in UpcomingReminders.scheduled(triggerAt, now)) {
-            val operation = reminderPending(alarmId, lead.index, triggerAt, lead.leadMs, create = true)
+            val operation = newReminder(alarmId, lead.index, triggerAt, lead.leadMs)
             try {
                 alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, lead.fireAt, operation)
             } catch (_: SecurityException) {
@@ -104,7 +104,7 @@ class AlarmScheduler(private val context: Context) {
 
     fun cancelReminders(alarmId: Int) {
         for (index in 0 until UpcomingReminders.SLOTS) {
-            val existing = reminderPending(alarmId, index, 0L, 0L, create = false) ?: continue
+            val existing = existingReminder(alarmId, index) ?: continue
             alarmManager.cancel(existing)
             existing.cancel()
         }
@@ -121,27 +121,28 @@ class AlarmScheduler(private val context: Context) {
         )
     }
 
-    private fun reminderPending(
-        alarmId: Int,
-        index: Int,
-        triggerAt: Long,
-        leadMs: Long,
-        create: Boolean
-    ): PendingIntent? {
-        val intent = Intent(context, ReminderReceiver::class.java)
+    private fun reminderIntent(alarmId: Int, triggerAt: Long, leadMs: Long): Intent =
+        Intent(context, ReminderReceiver::class.java)
             .setAction(ReminderReceiver.ACTION)
             .putExtra(EXTRA_ALARM_ID, alarmId)
             .putExtra(EXTRA_TRIGGER_AT, triggerAt)
             .putExtra(ReminderReceiver.EXTRA_LEAD, leadMs)
-        val flags = if (create) {
+
+    private fun newReminder(alarmId: Int, index: Int, triggerAt: Long, leadMs: Long): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            UpcomingReminders.requestCode(alarmId, index),
+            reminderIntent(alarmId, triggerAt, leadMs),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        } else {
-            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
-        }
-        return PendingIntent.getBroadcast(
-            context, UpcomingReminders.requestCode(alarmId, index), intent, flags
         )
-    }
+
+    private fun existingReminder(alarmId: Int, index: Int): PendingIntent? =
+        PendingIntent.getBroadcast(
+            context,
+            UpcomingReminders.requestCode(alarmId, index),
+            reminderIntent(alarmId, 0L, 0L),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+        )
 
     private fun snoozePending(alarmId: Int, atMillis: Long): PendingIntent {
         val intent = Intent(context, AlarmReceiver::class.java)

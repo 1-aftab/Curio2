@@ -30,7 +30,7 @@ object UpcomingReminders {
     const val FIVE_MIN = 5 * 60_000L
 
     /** Fixed order. Index is the AlarmManager request slot, so do not reorder. */
-    val LEADS = longArrayOf(TWO_HOURS, ONE_HOUR, THIRTY_MIN, FIFTEEN_MIN, FIVE_MIN)
+    val LEADS: List<Long> = listOf(TWO_HOURS, ONE_HOUR, THIRTY_MIN, FIFTEEN_MIN, FIVE_MIN)
 
     /** Extra slots so a future lead can be cancelled even if this build did not schedule it. */
     const val SLOTS = 8
