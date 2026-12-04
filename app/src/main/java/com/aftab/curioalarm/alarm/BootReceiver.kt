@@ -15,6 +15,7 @@ class BootReceiver : BroadcastReceiver() {
             Intent.ACTION_TIMEZONE_CHANGED -> {
                 Graph.controller.restoreAll()
                 Graph.timer.restore()
+                StatusNotifier.refreshTools(context)
                 SnoozeStore.allPending(context).forEach { pending ->
                     if (pending.atMillis <= System.currentTimeMillis()) {
                         SnoozeStore.clearPending(context, pending.alarmId)
