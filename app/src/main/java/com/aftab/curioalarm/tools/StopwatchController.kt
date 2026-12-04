@@ -2,6 +2,7 @@ package com.aftab.curioalarm.tools
 
 import android.content.Context
 import android.os.SystemClock
+import com.aftab.curioalarm.alarm.StatusNotifier
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,7 +14,7 @@ import org.json.JSONObject
  * [SystemClock.elapsedRealtime] clock) and survives process death via SharedPreferences.
  * Lives in Graph, so switching tabs never loses the running state.
  */
-class StopwatchController(context: Context) {
+class StopwatchController(private val context: Context) {
 
     enum class Mode { IDLE, RUNNING, PAUSED }
 
@@ -70,6 +71,7 @@ class StopwatchController(context: Context) {
 
     private fun setState(s: State) {
         _state.value = s
+        runCatching { StatusNotifier.showStopwatch(context, s) }
         prefs.edit().putString(KEY, toJson(s).toString()).apply()
     }
 

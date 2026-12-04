@@ -11,7 +11,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.aftab.curioalarm.Graph
 
 enum class PermissionKind(val title: String, val detail: String) {
-    NOTIFICATIONS("Notifications", "Needed to show the ringing alarm."),
+    NOTIFICATIONS("Notifications", "Needed to show the ringing alarm, a running timer, and upcoming reminders."),
     EXACT_ALARM("Exact alarms", "Lets alarms fire on the exact minute."),
     FULL_SCREEN("Full-screen alerts", "Shows the alarm over the lock screen."),
     BATTERY("Unrestricted battery (recommended)", "Keeps alarms reliable on aggressive power-saving phones.")

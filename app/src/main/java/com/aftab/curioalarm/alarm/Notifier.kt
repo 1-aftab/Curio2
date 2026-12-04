@@ -15,6 +15,8 @@ import java.time.format.FormatStyle
 object Notifier {
     const val CH_RING = "alarm_ring"
     const val CH_INFO = "alarm_info"
+    const val CH_TOOLS = "tools_running"
+    const val CH_UPCOMING = "alarm_upcoming"
 
     fun ensureChannels(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -28,8 +30,22 @@ object Notifier {
         val info = NotificationChannel(CH_INFO, "Alarm info", NotificationManager.IMPORTANCE_DEFAULT).apply {
             description = "Missed alarms and problems"
         }
+        // Default, not low: a low channel is buried under Silent and easy to miss after leaving.
+        // Each post is marked silent, so starting a timer does not ding.
+        val tools = NotificationChannel(CH_TOOLS, "Timers and stopwatch", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = "A running timer or stopwatch after you leave"
+            setSound(null, null)
+            enableVibration(false)
+            lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+        }
+        val upcoming = NotificationChannel(CH_UPCOMING, "Upcoming alarms", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = "Reminders before an alarm rings"
+            lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+        }
         nm.createNotificationChannel(ring)
         nm.createNotificationChannel(info)
+        nm.createNotificationChannel(tools)
+        nm.createNotificationChannel(upcoming)
     }
 
     fun showMissedTimer(context: Context, label: String) {

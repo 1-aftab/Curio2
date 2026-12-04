@@ -24,6 +24,7 @@
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -55,6 +56,14 @@
 
         <receiver
             android:name=".alarm.TimerReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".alarm.ReminderReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".alarm.ToolActionReceiver"
             android:exported="false" />
 
         <receiver

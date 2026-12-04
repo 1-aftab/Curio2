@@ -85,6 +85,31 @@ class AlarmScheduler(private val context: Context) {
         }
     }
 
+    /**
+     * "Alarm in 2 hours" and the closer leads. Not [AlarmManager.setAlarmClock]: that slot
+     * is one per app and would replace the real ring.
+     */
+    fun scheduleReminders(alarmId: Int, triggerAt: Long) {
+        cancelReminders(alarmId)
+        val now = System.currentTimeMillis()
+        for (lead in UpcomingReminders.scheduled(triggerAt, now)) {
+            val operation = reminderPending(alarmId, lead.index, triggerAt, lead.leadMs, create = true)
+            try {
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, lead.fireAt, operation)
+            } catch (_: SecurityException) {
+                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, lead.fireAt, operation)
+            }
+        }
+    }
+
+    fun cancelReminders(alarmId: Int) {
+        for (index in 0 until UpcomingReminders.SLOTS) {
+            val existing = reminderPending(alarmId, index, 0L, 0L, create = false) ?: continue
+            alarmManager.cancel(existing)
+            existing.cancel()
+        }
+    }
+
     private fun firePendingIntent(alarmId: Int, triggerAt: Long): PendingIntent {
         val intent = Intent(context, AlarmReceiver::class.java)
             .setAction(ACTION_FIRE)
@@ -93,6 +118,28 @@ class AlarmScheduler(private val context: Context) {
         return PendingIntent.getBroadcast(
             context, alarmId, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    private fun reminderPending(
+        alarmId: Int,
+        index: Int,
+        triggerAt: Long,
+        leadMs: Long,
+        create: Boolean
+    ): PendingIntent? {
+        val intent = Intent(context, ReminderReceiver::class.java)
+            .setAction(ReminderReceiver.ACTION)
+            .putExtra(EXTRA_ALARM_ID, alarmId)
+            .putExtra(EXTRA_TRIGGER_AT, triggerAt)
+            .putExtra(ReminderReceiver.EXTRA_LEAD, leadMs)
+        val flags = if (create) {
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        } else {
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+        }
+        return PendingIntent.getBroadcast(
+            context, UpcomingReminders.requestCode(alarmId, index), intent, flags
         )
     }
 

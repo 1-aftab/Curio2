@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
 import com.aftab.curioalarm.alarm.Notifier
+import com.aftab.curioalarm.alarm.StatusNotifier
 import com.aftab.curioalarm.alarm.TimerReceiver
 import com.aftab.curioalarm.data.Alarm
 import com.aftab.curioalarm.data.AlertMode
@@ -229,6 +230,7 @@ class TimerController(private val context: Context) {
 
     private fun setState(s: State) {
         _state.value = s
+        runCatching { StatusNotifier.showTimer(context, s) }
         prefs.edit().putString(KEY, JSONObject().apply {
             put("mode", s.mode.name)
             put("endElapsed", s.endElapsed)

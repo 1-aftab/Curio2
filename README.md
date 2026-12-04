@@ -43,9 +43,14 @@ GitHub Pages: Settings → Pages → Deploy from a branch → `main` → `/docs`
   for the truly heavy sleepers.
 - **Stopwatch** — lap timing with fastest/slowest highlights; keeps correct time while the
   app is backgrounded and restores after process death (paused for review after a reboot).
+  Leave the app and the time stays in the notification shade, with pause, lap, and reset.
 - **Timer** — presets or custom h/m/s, optional label, pause / +1 min / repeat-last. The finish
   moment is registered with `setAlarmClock`, so it rings through the same reliable pipeline as
   alarms even with the app closed or the phone locked — dismissed with a single tap, no challenge.
+  Leave the app and the countdown stays in the notification shade.
+- **Upcoming reminders** — an enabled alarm posts "Alarm in 2 hours", "Alarm in 1 hour",
+  "Alarm in 30 mins", then 15 minutes and 5 minutes. The latest reminder replaces the previous
+  one. These are not the ringing alarm, and they do not use the `setAlarmClock` slot.
 - **Clean monochrome design** — a professional black-and-white look in both light and dark,
   switchable under **Settings → Appearance** (System / Light / Dark, applied everywhere
   including the ringing screen and system bars). Quiet sans-serif type, hairline borders,
@@ -70,8 +75,9 @@ first — debug builds are not always signed with the same key.
 ## Permissions
 
 The app asks only for what an alarm clock needs: notifications, exact alarms, full-screen
-alerts, boot completion, and (optionally) ignoring battery optimizations. The home screen
-shows a checklist with one-tap fixes when anything is missing.
+alerts, boot completion, and (optionally) ignoring battery optimizations. Notifications
+also keep a running timer or stopwatch visible, and remind you before an alarm.
+The home screen shows a checklist with one-tap fixes when anything is missing.
 
 ---
 

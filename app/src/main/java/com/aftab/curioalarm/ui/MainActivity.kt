@@ -55,15 +55,21 @@ import com.aftab.curioalarm.data.Alarm
 import java.time.LocalTime
 
 class MainActivity : ComponentActivity() {
+    private val requestedTab = mutableIntStateOf(-1)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestedTab.intValue = tabExtra(intent)
         enableEdgeToEdge()
         setContent {
+            val openTab = requestedTab.intValue
             // Theme choice is persisted; CurioTheme restyles everything (incl. system bars).
             var themeMode by remember { mutableStateOf(ThemePrefs.load(this@MainActivity)) }
             CurioTheme(themeMode) {
                 CurioRoot(
                     themeMode = themeMode,
+                    requestedTab = openTab,
+                    onTabConsumed = { requestedTab.intValue = -1 },
                     onThemeChange = {
                         themeMode = it
                         ThemePrefs.save(this@MainActivity, it)
@@ -71,6 +77,12 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        requestedTab.intValue = tabExtra(intent)
     }
 
     override fun onResume() {
@@ -85,11 +97,22 @@ class MainActivity : ComponentActivity() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         )
     }
+
+    companion object {
+        const val EXTRA_TAB = "curio_tab"
+        const val TAB_ALARMS = 0
+        const val TAB_STOPWATCH = 1
+        const val TAB_TIMER = 2
+
+        fun tabExtra(intent: Intent?): Int = intent?.getIntExtra(EXTRA_TAB, -1) ?: -1
+    }
 }
 
 @Composable
 private fun CurioRoot(
     themeMode: ThemeMode,
+    requestedTab: Int,
+    onTabConsumed: () -> Unit,
     onThemeChange: (ThemeMode) -> Unit,
     vm: AlarmViewModel = viewModel()
 ) {
@@ -143,7 +166,13 @@ private fun CurioRoot(
     }
 
     // Selected section: 0 = Alarms, 1 = Stopwatch, 2 = Timer, 3 = Settings. Survives process death.
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(if (requestedTab in 0..3) requestedTab else 0) }
+    LaunchedEffect(requestedTab) {
+        if (requestedTab in 0..3) {
+            tab = requestedTab
+            onTabConsumed()
+        }
+    }
 
     // Editor state lives here so it survives process death:
     //  -1 = closed, 0 = new alarm, >0 = editing that stored alarm.

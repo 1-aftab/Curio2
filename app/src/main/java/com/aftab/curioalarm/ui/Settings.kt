@@ -179,11 +179,11 @@ private enum class AboutTab(val label: String, val body: String) {
     ),
     BEHAVIOR(
         "Behavior",
-        "A challenge is arithmetic, a memory sequence, or a phrase. Each can be Easy, Medium, or Hard. Problems are generated, and recent ones are not repeated.\n\nSnooze is limited. Kiosk mode does not snooze. A timer stops with one tap. An alarm does not. Quick alarms from the home screen follow the same rules.\n\nIf something is wrong, mention version 1.5."
+        "A challenge is arithmetic, a memory sequence, or a phrase. Each can be Easy, Medium, or Hard. Problems are generated, and recent ones are not repeated.\n\nSnooze is limited. Kiosk mode does not snooze. A timer stops with one tap. An alarm does not. Quick alarms from the home screen follow the same rules.\n\nA running timer or stopwatch stays in the notification shade after you leave. An alarm posts a reminder at 2 hours, 1 hour, 30 minutes, 15 minutes, and 5 minutes.\n\nIf something is wrong, mention version 1.6."
     ),
     PRIVACY(
         "Privacy",
-        "Notifications, exact alarms, and full-screen alerts are used only so an alarm can ring. Unrestricted battery use is optional, and recommended on some phones.\n\nThere is no account, no advertising, and no tracking."
+        "Notifications, exact alarms, and full-screen alerts are used to ring alarms and to show a running timer, stopwatch, or an upcoming alarm. Unrestricted battery use is optional, and recommended on some phones.\n\nThere is no account, no advertising, and no tracking."
     )
 }
 
@@ -206,7 +206,7 @@ private fun AboutCard() {
                 letterSpacing = (-0.4).sp
             )
             Text(
-                "Version 1.5",
+                "Version 1.6",
                 color = Palette.Muted,
                 fontSize = 13.sp,
                 modifier = Modifier.padding(top = 4.dp)
@@ -260,7 +260,7 @@ private fun AboutCard() {
             if (OnboardingPrefs.hasConsent(ctx)) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "You agreed that these permissions are used only to ring alarms.",
+                    "You agreed that these permissions are used to ring alarms and to show a running timer.",
                     color = Palette.Muted,
                     fontSize = 12.sp,
                     lineHeight = 17.sp

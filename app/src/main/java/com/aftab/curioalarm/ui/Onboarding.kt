@@ -266,7 +266,7 @@ private enum class Step(val kicker: String, val title: String, val body: String)
     TOUR_TOOLS(
         "2 OF 3",
         "The other two tabs.",
-        "Switch the preview. The stopwatch actually runs. The timer chips are a taste."
+        "Switch the preview. The stopwatch actually runs. Leave, and that time stays in the shade."
     ),
     TOUR_YOURS(
         "3 OF 3",
@@ -421,7 +421,7 @@ private fun ConsentPlayground(agreed: Boolean, nag: Int, onAgree: (Boolean) -> U
 }
 
 private fun plainVersion(kind: PermissionKind): String = when (kind) {
-    PermissionKind.NOTIFICATIONS -> "Without this, the phone can hide the alarm. We don't send anything else."
+    PermissionKind.NOTIFICATIONS -> "Without this, the phone can hide the alarm, a running timer, and a reminder before it rings. We don't send anything else."
     PermissionKind.EXACT_ALARM -> "Otherwise Android may ring you 'sometime soon'. That's not an alarm."
     PermissionKind.FULL_SCREEN -> "So the challenge can sit on the lock screen, not as a tiny banner you swipe."
     PermissionKind.BATTERY -> "Optional. Some phones kill alarms to save power. This tells them not to."
@@ -730,7 +730,7 @@ private fun AgreeRow(agreed: Boolean, onChange: (Boolean) -> Unit) {
             }
         }
         Text(
-            "I get it. These are only so the alarm can actually ring.",
+            "I get it. These are only so an alarm can ring, and a timer can stay visible.",
             color = Palette.Text,
             fontSize = 14.sp,
             lineHeight = 19.sp,
