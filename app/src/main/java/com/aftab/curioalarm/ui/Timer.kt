@@ -201,12 +201,7 @@ fun TimerScreen(contentPadding: PaddingValues) {
                                 color = Palette.Muted,
                                 fontSize = 12.5.sp
                             )
-                            Text(
-                                "The notification shade keeps this if you leave.",
-                                color = Palette.Muted,
-                                fontSize = 12.sp,
-                                modifier = Modifier.padding(top = 4.dp)
-                            )
+
                         }
                     }
                 }

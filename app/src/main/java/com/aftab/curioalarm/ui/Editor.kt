@@ -66,6 +66,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aftab.curioalarm.Graph
+import com.aftab.curioalarm.alarm.UpcomingCopy
 import com.aftab.curioalarm.alarm.SnoozeRules
 import com.aftab.curioalarm.data.Alarm
 import com.aftab.curioalarm.data.AlertMode
@@ -565,7 +566,7 @@ private fun RepeatPreset(title: String, preset: List<Int>, current: List<Int>, o
 private fun RingsInHint(hour: Int, minute: Int, days: Set<Int>) {
     val now by produceState(System.currentTimeMillis()) {
         while (true) {
-            delay(30_000)
+            delay(1_000)
             value = System.currentTimeMillis()
         }
     }
@@ -576,7 +577,7 @@ private fun RingsInHint(hour: Int, minute: Int, days: Set<Int>) {
         ).toInstant().toEpochMilli()
     }
     Text(
-        "Rings in " + Fmt.untilText(trigger - now),
+        UpcomingCopy.title(trigger - now),
         color = Palette.AccentDim,
         fontSize = 13.sp,
         letterSpacing = 0.3.sp

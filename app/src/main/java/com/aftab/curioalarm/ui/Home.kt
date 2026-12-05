@@ -50,12 +50,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aftab.curioalarm.Graph
 import com.aftab.curioalarm.alarm.SnoozeStore
+import com.aftab.curioalarm.alarm.UpcomingCopy
 import com.aftab.curioalarm.data.Alarm
 import com.aftab.curioalarm.data.AlertMode
 import com.aftab.curioalarm.data.WakeStreakStore
@@ -77,6 +79,12 @@ fun HomeScreen(
 ) {
     val ctx = LocalContext.current
     val is24 = remember { DateFormat.is24HourFormat(ctx) }
+    val now by produceState(System.currentTimeMillis()) {
+        while (true) {
+            delay(1_000)
+            value = System.currentTimeMillis()
+        }
+    }
 
     // Content only: the root Scaffold in MainActivity owns the FAB and bottom navigation,
     // so the footer scrolls with the list and can never overlap the "New alarm" button.
@@ -91,7 +99,7 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item { Greeting() }
-        item { NextAlarmHero(alarms, is24) }
+        item { NextAlarmHero(alarms, is24, now) }
         item { QuickAlarmRow(onQuick) }
         if (!perms.allGood) item { PermissionCard(perms, onFix) }
         if (alarms.isEmpty()) {
@@ -115,6 +123,7 @@ fun HomeScreen(
                 AlarmCard(
                     alarm = alarm,
                     is24 = is24,
+                    now = now,
                     onClick = { onEdit(alarm) },
                     onToggle = { onToggle(alarm, it) }
                 )
@@ -173,13 +182,7 @@ private fun Greeting() {
 }
 
 @Composable
-private fun NextAlarmHero(alarms: List<Alarm>, is24: Boolean) {
-    val now by produceState(System.currentTimeMillis()) {
-        while (true) {
-            delay(15_000)
-            value = System.currentTimeMillis()
-        }
-    }
+private fun NextAlarmHero(alarms: List<Alarm>, is24: Boolean, now: Long) {
     val ctx = LocalContext.current
     val snooze = SnoozeStore.soonest(ctx, now)
     val next = remember(alarms, now, snooze) {
@@ -242,11 +245,19 @@ private fun NextAlarmHero(alarms: List<Alarm>, is24: Boolean) {
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "in " + Fmt.untilText(at - now),
+                    Fmt.countdown(at - now),
                     color = Palette.Accent,
-                    fontSize = 32.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 40.sp,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Light,
                     letterSpacing = (-0.5).sp
+                )
+                Text(
+                    UpcomingCopy.title(at - now),
+                    color = Palette.Text,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(top = 2.dp)
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -287,7 +298,11 @@ private fun QuickAlarmRow(onQuick: (Int) -> Unit) {
                         val t = java.time.LocalTime.now().plusMinutes(minutes.toLong())
                         val (time, suffix) = Fmt.time(t.hour, t.minute, is24)
                         val shown = if (suffix.isEmpty()) time else "$time $suffix"
-                        Toast.makeText(ctx, "Set for $shown", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            ctx,
+                            UpcomingCopy.title(minutes * 60_000L) + " · " + shown,
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
                 ) {
                     Text(
@@ -305,7 +320,13 @@ private fun QuickAlarmRow(onQuick: (Int) -> Unit) {
 // ---------------------------------------------------------------- alarm card
 
 @Composable
-private fun AlarmCard(alarm: Alarm, is24: Boolean, onClick: () -> Unit, onToggle: (Boolean) -> Unit) {
+private fun AlarmCard(
+    alarm: Alarm,
+    is24: Boolean,
+    now: Long,
+    onClick: () -> Unit,
+    onToggle: (Boolean) -> Unit
+) {
     val contentAlpha by animateFloatAsState(if (alarm.enabled) 1f else 0.45f, tween(300), label = "alpha")
     val (time, suffix) = Fmt.time(alarm.hour, alarm.minute, is24)
     val shape = RoundedCornerShape(18.dp)
@@ -352,6 +373,15 @@ private fun AlarmCard(alarm: Alarm, is24: Boolean, onClick: () -> Unit, onToggle
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.alpha(contentAlpha)
             )
+            if (alarm.enabled) {
+                val at = Graph.scheduler.nextTrigger(alarm).toInstant().toEpochMilli()
+                Text(
+                    UpcomingCopy.title(at - now),
+                    color = Palette.Accent,
+                    fontSize = 12.sp,
+                    modifier = Modifier.alpha(contentAlpha).padding(top = 2.dp)
+                )
+            }
             Spacer(Modifier.height(12.dp))
             DayStrip(alarm.days, Modifier.alpha(contentAlpha))
             Spacer(Modifier.height(12.dp))

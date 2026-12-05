@@ -179,7 +179,7 @@ private enum class AboutTab(val label: String, val body: String) {
     ),
     BEHAVIOR(
         "Behavior",
-        "A challenge is arithmetic, a memory sequence, or a phrase. Each can be Easy, Medium, or Hard. Problems are generated, and recent ones are not repeated.\n\nSnooze is limited. Kiosk mode does not snooze. A timer stops with one tap. An alarm does not. Quick alarms from the home screen follow the same rules.\n\nA running timer or stopwatch stays in the notification shade after you leave. An alarm posts a reminder at 2 hours, 1 hour, 30 minutes, 15 minutes, and 5 minutes.\n\nIf something is wrong, mention version 1.6."
+        "A challenge is arithmetic, a memory sequence, or a phrase. Each can be Easy, Medium, or Hard. Problems are generated, and recent ones are not repeated.\n\nSnooze is limited. Kiosk mode does not snooze. A timer stops with one tap. An alarm does not. Quick alarms from the home screen follow the same rules.\n\nA running timer or stopwatch stays in the notification shade after you leave. An alarm posts a reminder at 2 hours, 1 hour, 30 minutes, 15 minutes, and 5 minutes.\n\nThe home screen counts the same way as the notification.\n\nIf something is wrong, mention version 1.7."
     ),
     PRIVACY(
         "Privacy",
@@ -206,7 +206,7 @@ private fun AboutCard() {
                 letterSpacing = (-0.4).sp
             )
             Text(
-                "Version 1.6",
+                "Version 1.7",
                 color = Palette.Muted,
                 fontSize = 13.sp,
                 modifier = Modifier.padding(top = 4.dp)

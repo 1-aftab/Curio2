@@ -115,14 +115,7 @@ fun StopwatchScreen(contentPadding: PaddingValues) {
                         fontWeight = FontWeight.Light,
                         maxLines = 1
                     )
-                    if (state.mode != Mode.IDLE) {
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            "The notification shade keeps this if you leave.",
-                            color = Palette.Muted,
-                            fontSize = 12.sp
-                        )
-                    }
+
                 }
             }
         }
