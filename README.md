@@ -51,6 +51,8 @@ GitHub Pages: Settings → Pages → Deploy from a branch → `main` → `/docs`
 - **Upcoming reminders** — an enabled alarm posts "Alarm in 2 hours", "Alarm in 1 hour",
   "Alarm in 30 mins", then 15 minutes and 5 minutes. The latest reminder replaces the previous
   one. These are not the ringing alarm, and they do not use the `setAlarmClock` slot.
+  The home screen uses that same phrase, with a live countdown. A running timer or stopwatch
+  also stays on the other tabs.
 - **Clean monochrome design** — a professional black-and-white look in both light and dark,
   switchable under **Settings → Appearance** (System / Light / Dark, applied everywhere
   including the ringing screen and system bars). Quiet sans-serif type, hairline borders,

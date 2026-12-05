@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -17,8 +18,15 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -36,12 +44,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -49,10 +60,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.aftab.curioalarm.Graph
 import com.aftab.curioalarm.R
 import com.aftab.curioalarm.alarm.AlarmService
 import com.aftab.curioalarm.data.Alarm
+import com.aftab.curioalarm.tools.StopwatchController
+import com.aftab.curioalarm.tools.TimerController
 import java.time.LocalTime
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     private val requestedTab = mutableIntStateOf(-1)
@@ -218,7 +233,15 @@ private fun CurioRoot(
         // footer, which now scrolls inside each tab's content).
         Scaffold(
             containerColor = Palette.Ink,
-            bottomBar = { CurioBottomNav(selected = tab, onSelect = { tab = it }) },
+            bottomBar = {
+                Column {
+                    RunningStrip(currentTab = tab, onOpen = {
+                        closeEditor()
+                        tab = it
+                    })
+                    CurioBottomNav(selected = tab, onSelect = { tab = it })
+                }
+            },
             floatingActionButton = {
                 if (tab == 0 && !editorVisible) {
                     ExtendedFloatingActionButton(
@@ -309,6 +332,83 @@ private fun CurioRoot(
                 }
             )
         }
+    }
+}
+
+/**
+ * The in-app version of the shade: a running timer or stopwatch stays visible on the
+ * other tabs, and a tap opens that section. Hidden on the section that already shows it.
+ */
+@Composable
+private fun RunningStrip(currentTab: Int, onOpen: (Int) -> Unit) {
+    val timer by Graph.timer.state.collectAsState()
+    val watch by Graph.stopwatch.state.collectAsState()
+    val showTimer = timer.mode != TimerController.Mode.IDLE &&
+        timer.mode != TimerController.Mode.RINGING &&
+        currentTab != MainActivity.TAB_TIMER
+    val showWatch = watch.mode != StopwatchController.Mode.IDLE &&
+        currentTab != MainActivity.TAB_STOPWATCH
+    if (!showTimer && !showWatch) return
+
+    var tick by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    val ticking = timer.mode == TimerController.Mode.RUNNING || watch.mode == StopwatchController.Mode.RUNNING
+    LaunchedEffect(ticking, timer.endElapsed, watch.startElapsed) {
+        if (!ticking) return@LaunchedEffect
+        while (true) {
+            tick = SystemClock.elapsedRealtime()
+            delay(100)
+        }
+    }
+
+    Column(Modifier.fillMaxWidth().background(Palette.Surface)) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Palette.Outline))
+        if (showTimer) {
+            val remaining = if (timer.mode == TimerController.Mode.RUNNING) {
+                (timer.endElapsed - tick).coerceAtLeast(0L)
+            } else {
+                timer.remainingMillis
+            }
+            val label = timer.label.ifBlank { "Timer" }
+            val time = if (timer.mode == TimerController.Mode.PAUSED) {
+                "Paused · " + Fmt.countdown(remaining)
+            } else {
+                Fmt.countdown(remaining)
+            }
+            StripRow(label, time) { onOpen(MainActivity.TAB_TIMER) }
+        }
+        if (showWatch) {
+            val elapsed = if (watch.mode == StopwatchController.Mode.RUNNING) {
+                watch.accumulated + (tick - watch.startElapsed).coerceAtLeast(0L)
+            } else {
+                watch.accumulated
+            }
+            val time = if (watch.mode == StopwatchController.Mode.PAUSED) {
+                "Paused · " + Fmt.stopwatch(elapsed)
+            } else {
+                Fmt.stopwatch(elapsed)
+            }
+            StripRow("Stopwatch", time) { onOpen(MainActivity.TAB_STOPWATCH) }
+        }
+    }
+}
+
+@Composable
+private fun StripRow(label: String, time: String, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, color = Palette.Muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        Text(
+            time,
+            color = Palette.Text,
+            fontSize = 16.sp,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Medium
+        )
     }
 }
 
